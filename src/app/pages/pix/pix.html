@@ -1,0 +1,170 @@
+<section class="page-intro" aria-labelledby="titulo-pagina">
+  <p class="eyebrow mb-1">Transferência</p>
+  <h1 id="titulo-pagina" class="page-title" tabindex="-1">Pix</h1>
+  <p class="page-lead">Envie um Pix fictício ou consulte a chave de recebimento da demonstração.</p>
+</section>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="panel" aria-labelledby="enviar-pix">
+      <h2 id="enviar-pix" class="h4">Enviar</h2>
+      <p class="page-lead mb-3">A transferência só altera o saldo dentro deste navegador.</p>
+
+      @if (success(); as message) {
+        <div id="pix-sucesso" class="alert alert-success" role="status" tabindex="-1">
+          {{ message }}
+        </div>
+      }
+
+      <form
+        class="money-form"
+        [formGroup]="form"
+        novalidate
+        (ngSubmit)="submit()"
+        aria-labelledby="enviar-pix"
+      >
+        <div class="mb-3">
+          <label class="form-label" for="pix-nome">Nome de quem recebe</label>
+          <input
+            id="pix-nome"
+            class="form-control"
+            type="text"
+            formControlName="recipientName"
+            autocomplete="off"
+            [attr.aria-invalid]="nameInvalid()"
+            [attr.aria-describedby]="nameInvalid() ? 'pix-nome-erro' : null"
+          />
+          @if (nameInvalid()) {
+            <p id="pix-nome-erro" class="invalid-feedback d-block" role="alert">
+              {{ nameMessage() }}
+            </p>
+          }
+        </div>
+
+        <div class="row g-3">
+          <div class="col-sm-4">
+            <label class="form-label" for="pix-tipo">Tipo de chave</label>
+            <select id="pix-tipo" class="form-select" formControlName="keyType">
+              <option value="email">E-mail</option>
+              <option value="cpf">CPF</option>
+              <option value="phone">Telefone</option>
+              <option value="random">Aleatória</option>
+            </select>
+          </div>
+          <div class="col-sm-8">
+            <label class="form-label" for="pix-chave">Chave</label>
+            <input
+              id="pix-chave"
+              class="form-control"
+              type="text"
+              formControlName="key"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              [attr.placeholder]="keyPlaceholder()"
+              [attr.inputmode]="keyInputMode()"
+              [attr.aria-invalid]="keyInvalid()"
+              [attr.aria-describedby]="keyInvalid() ? 'pix-chave-erro' : null"
+            />
+            @if (keyInvalid()) {
+              <p id="pix-chave-erro" class="invalid-feedback d-block" role="alert">
+                {{ keyMessage() }}
+              </p>
+            }
+          </div>
+        </div>
+
+        <div class="mb-3 mt-3">
+          <label class="form-label" for="pix-valor">Valor</label>
+          <input
+            id="pix-valor"
+            class="form-control"
+            type="text"
+            formControlName="amount"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="0,00"
+            [attr.aria-invalid]="amountInvalid()"
+            [attr.aria-describedby]="
+              amountInvalid() ? 'pix-valor-dica pix-valor-erro' : 'pix-valor-dica'
+            "
+          />
+          <p id="pix-valor-dica" class="form-text">
+            @if (account.balanceVisible()) {
+              Saldo disponível:
+              {{ account.balance() | currency: 'BRL' : 'symbol' : '1.2-2' }}.
+            } @else {
+              O saldo está oculto na tela inicial.
+            }
+            Exemplo: 150,00.
+          </p>
+          @if (amountInvalid()) {
+            <p id="pix-valor-erro" class="invalid-feedback d-block" role="alert">
+              {{ amountMessage() }}
+            </p>
+          }
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label" for="pix-descricao"
+            >Descrição <span class="text-secondary">(opcional)</span></label
+          >
+          <input
+            id="pix-descricao"
+            class="form-control"
+            type="text"
+            formControlName="description"
+            maxlength="140"
+            autocomplete="off"
+            [attr.aria-invalid]="descriptionInvalid()"
+            [attr.aria-describedby]="
+              descriptionInvalid() ? 'pix-descricao-erro' : 'pix-descricao-dica'
+            "
+          />
+          <p id="pix-descricao-dica" class="form-text">Até 140 caracteres.</p>
+          @if (descriptionInvalid()) {
+            <p id="pix-descricao-erro" class="invalid-feedback d-block" role="alert">
+              A descrição pode ter no máximo 140 caracteres.
+            </p>
+          }
+        </div>
+
+        <button type="submit" class="btn btn-primary">Enviar Pix</button>
+      </form>
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="panel h-100" aria-labelledby="receber-pix">
+      <h2 id="receber-pix" class="h4">Receber</h2>
+      <p class="page-lead">Compartilhe estes dados só dentro da demonstração.</p>
+      <dl class="receive-list">
+        <div>
+          <dt>Titular</dt>
+          <dd>{{ account.holder.firstName }} {{ account.holder.lastName }}</dd>
+        </div>
+        <div>
+          <dt>Instituição</dt>
+          <dd>FakeBank</dd>
+        </div>
+        <div>
+          <dt>Agência e conta</dt>
+          <dd translate="no">{{ account.holder.agency }} / {{ account.holder.account }}</dd>
+        </div>
+        <div class="is-stacked">
+          <dt>Chave aleatória</dt>
+          <dd id="chave-pix" class="pix-key" translate="no">{{ account.holder.pixKey }}</dd>
+        </div>
+      </dl>
+      <button
+        type="button"
+        class="btn btn-outline-primary"
+        (click)="copyPixKey()"
+        aria-describedby="chave-pix"
+      >
+        Copiar chave
+      </button>
+      <p class="form-text mt-2" role="status" aria-live="polite">{{ copyMessage() }}</p>
+    </section>
+  </div>
+</div>
