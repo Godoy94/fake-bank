@@ -1,0 +1,64 @@
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+<div class="app-frame">
+  <header class="bank-header">
+    <div class="container-xl header-bar">
+      <a class="brand" routerLink="/" aria-label="FakeBank, início">
+        <span class="brand-mark" aria-hidden="true">FB</span>
+        <span class="brand-name">FakeBank</span>
+      </a>
+
+      <div class="header-tools">
+        <p class="user-chip mb-0">
+          <span class="visually-hidden">Titular da conta de demonstração: </span>
+          <span class="d-none d-md-inline"
+            >{{ account.holder.firstName }} {{ account.holder.lastName }}</span
+          >
+          <span class="d-md-none">{{ account.holder.firstName }}</span>
+        </p>
+        <span class="demo-badge d-none d-sm-inline">Demonstração</span>
+        <button
+          type="button"
+          class="menu-toggle d-lg-none"
+          (click)="toggleMenu()"
+          [attr.aria-expanded]="menuOpen()"
+          aria-controls="menu-principal"
+        >
+          {{ menuOpen() ? 'Fechar' : 'Menu' }}
+        </button>
+      </div>
+
+      <nav id="menu-principal" class="main-nav" [class.is-open]="menuOpen()" aria-label="Principal">
+        <ul class="nav">
+          @for (item of nav; track item.path) {
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                [routerLink]="item.path"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: item.exact }"
+                ariaCurrentWhenActive="page"
+                (click)="menuOpen.set(false)"
+              >
+                {{ item.label }}
+              </a>
+            </li>
+          }
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo" tabindex="-1">
+    <div class="container-xl page-wrap">
+      <router-outlet />
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container-xl">
+      FakeBank é uma demonstração de interface. Valores, chaves e boletos são fictícios e não saem
+      deste navegador.
+    </div>
+  </footer>
+</div>
