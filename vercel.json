@@ -1,8 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist/fake-bank/browser",
+  "installCommand": "npm ci --prefix angular",
+  "buildCommand": "npm run build --prefix angular",
+  "outputDirectory": "angular/dist/fake-bank/browser",
   "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "headers": [
     {
